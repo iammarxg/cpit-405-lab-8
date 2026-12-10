@@ -1,7 +1,5 @@
 import { useState } from "react";
 
-const BASE_URL = "https://cpt405.co/";
-
 function randomCode(length = 6) {
   const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
   let code = "";
@@ -17,12 +15,24 @@ export default function Home() {
   const [shortUrl, setShortUrl] = useState("");
 
   const handleShorten = () => {
-    if (longUrl.trim() === "") {
+    let url = longUrl.trim();
+    if (url === "") {
       alert("Please enter a long URL");
       return;
     }
+    if (!/^https?:\/\//i.test(url)) {
+      url = "https://" + url;
+    }
+
     const code = shortCode.trim() !== "" ? shortCode.trim() : randomCode();
-    setShortUrl(BASE_URL + code);
+
+    // Save the short code -> long URL mapping
+    const links = JSON.parse(localStorage.getItem("links") || "{}");
+    links[code] = url;
+    localStorage.setItem("links", JSON.stringify(links));
+
+    const base = window.location.origin + window.location.pathname;
+    setShortUrl(`${base}#/${code}`);
   };
 
   return (
@@ -52,7 +62,9 @@ export default function Home() {
       {shortUrl && (
         <>
           <label>Short URL</label>
-          <div className="short-url">{shortUrl}</div>
+          <div className="short-url">
+            <a href={shortUrl} target="_blank" rel="noreferrer">{shortUrl}</a>
+          </div>
         </>
       )}
     </div>

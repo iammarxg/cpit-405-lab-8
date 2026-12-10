@@ -71,3 +71,7 @@ input {
   font-weight: bold;
   background: #f5f6f7;
 }
+
+.short-url a {
+  color: #000;
+}
